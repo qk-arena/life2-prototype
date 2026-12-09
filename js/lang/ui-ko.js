@@ -1,4 +1,11 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES.ko={
+  "hero.others": "기타 국가 및 지역",
+  "chapter": "제{n}장 · {age}세",
+  "memorial.open": "전체 카드",
+  "memorial.close": "접기",
+  "hero.birthcard": "지금 이 순간 태어난 아기라면",
+  "hero.birthnote": "연간 출생 수 가중 · 공개 통계 근사치",
+  "memorial.motto": "모든 삶이 이곳에 머뭅니다",
   "share.card": "인생 카드 공유",
   "share.book": "기록 책 내보내기",
   "share.cardShort": "공유",

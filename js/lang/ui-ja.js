@@ -1,4 +1,11 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES.ja={
+  "hero.others": "その他の国と地域",
+  "chapter": "第{n}章 · {age}歳",
+  "memorial.open": "全カード",
+  "memorial.close": "閉じる",
+  "hero.birthcard": "今この瞬間に生まれた赤ちゃんなら",
+  "hero.birthnote": "年間出生数で重み付け · 公開統計の近似値",
+  "memorial.motto": "すべての人生がここに眠る",
   "share.card": "人生カードを共有",
   "share.book": "記録の本を書き出す",
   "share.cardShort": "共有",

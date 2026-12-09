@@ -1,4 +1,11 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES.en={
+  "hero.others": "All other countries & regions",
+  "chapter": "Chapter {n} · Age {age}",
+  "memorial.open": "Full card",
+  "memorial.close": "Collapse",
+  "hero.birthcard": "If you were born this very second",
+  "hero.birthnote": "Weighted by annual births · public statistics, approximate",
+  "memorial.motto": "Every life rests here",
   "share.card": "Share life card",
   "share.book": "Export record book",
   "share.cardShort": "Share",

@@ -1,4 +1,11 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES.zh={
+  "hero.others": "其余国家与地区",
+  "chapter": "第 {n} 章 · {age} 岁",
+  "memorial.open": "展开全卡",
+  "memorial.close": "收起",
+  "hero.birthcard": "如果你是此刻出生的婴儿",
+  "hero.birthnote": "按各国年出生量加权 · 公开统计近似口径",
+  "memorial.motto": "每一生，都在这里停靠",
   "share.card": "分享人生卡",
   "share.book": "导出记录书",
   "share.cardShort": "分享卡",
