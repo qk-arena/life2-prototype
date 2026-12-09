@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  var MILESTONES = [5, 15, 30, 50, 65, 80];
+  var MILESTONES = [5, 15, 30, 50, 70, 80];
   function clamp(n, a, b) { return Math.max(a, Math.min(b, Number(n) || 0)); }
   function happinessColor(h) {
     var colors = [[122,68,89], [201,154,91], [99,199,143]];

@@ -46,6 +46,7 @@
   step('js/river.js');
   step('js/api.js');
   step('js/memorial.js');
+  step('js/share.js');
   step('js/app.js');
   chain.then(function () {
     if (window.L2I18n) window.L2I18n.applyStatic();

@@ -17,38 +17,60 @@
     for(var k in groups)if((' '+groups[k]+' ').indexOf(' '+id+' ')>=0)return k;
     return 'americas';
   }
+  function sceneInfo(opts){
+    opts=opts||{}; var country=opts.country||{}, id=String(country.id||'').toLowerCase(), region=country.region||regionFor(id), occ=opts.occupation||'', seed=String(opts.seed==null?'':opts.seed), type;
+    var inList=function(list){return (' '+list+' ').indexOf(' '+id+' ')>=0;};
+    if(inList('ru ca se no fi')) type='snowtown';
+    else if(inList('kz mn')) type='steppe';
+    else if(!opts.urban && inList('jp gb ph id nz au')) type=occ==='fisher'?'harbor':((hash(seed+':coast')>>>0)%2?'island':'harbor');
+    else if(!opts.urban && (region==='africa'||region==='mideast') && (country.incomeGroup==='low'||Number(country.gdpRank)<0.35)) type=inList('eg sd dz ma tn ly sa ye ir iq')?'oasis':'steppe';
+    else if(occ==='fisher') type='harbor';
+    else if(occ==='farmer') type='farmland';
+    else if(opts.era==='future') type='future';
+    else if(inList('in np th kh') && (hash(seed+':temple')>>>0)%5===0) type='temple';
+    else if(occ==='teacher'||occ==='scholar') type='school';
+    else if(occ==='merchant') type='market';
+    else if(occ==='craftsman'&&!opts.urban) type='workshop';
+    else if(opts.urban) type='city';
+    else type=['farmland','workshop','market','school','temple'][(hash(seed+':scene')>>>0)%5];
+    return {type:type,daypart:['dawn','day','dusk','night'][(hash(seed+'|'+(opts.deathAge!=null?opts.deathAge:opts.age||0)+'|'+(opts.name||''))>>>0)%4],season:['spring','summer','autumn','winter'][(hash(seed)>>>0)%4],region:region};
+  }
   function draw(canvas,opts){
     opts=opts||{};canvas.width=320;canvas.height=180;var ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;if(canvas.style)canvas.style.imageRendering='pixelated';
-    var stage=STAGES.indexOf(opts.stage)>=0?opts.stage:'youth', age=Math.max(0,Number(opts.age)||0), country=opts.country||{}, region=regionFor(country.id), urban=!!opts.urban, era=['past','now','future'].indexOf(opts.era)>=0?opts.era:'now', q=Math.max(1,Math.min(5,Number(opts.q)||3)), rand=rng((Number(opts.seed)||0)^hash(stage)^hash(country.id)^hash(era)^(urban?19:0)^q);
+    var stage=STAGES.indexOf(opts.stage)>=0?opts.stage:'youth', age=Math.max(0,Number(opts.age)||0), country=opts.country||{}, info=sceneInfo(opts), region=info.region, urban=!!opts.urban, era=['past','now','future'].indexOf(opts.era)>=0?opts.era:'now', q=Math.max(1,Math.min(5,Number(opts.q)||3)), rand=rng((Number(opts.seed)||0)^hash(stage)^hash(country.id)^hash(era)^(urban?19:0)^q);
     function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
-    var night=stage==='memorial', dusk=stage==='elder'||stage==='midlife'||stage==='love';
-    var season=(hash(String(opts.seed))>>>0)%4, seasons=[
-      {sky:['#a4c9c8','#c2dcd3','#e3e7d4'],ground:'#a4bd91',nightGround:'#405549',leaf:'#80a878',top:'#a5c892',mark:'#c3d0a3'},
-      {sky:['#83b8c4','#a4ced0','#d2ded0'],ground:'#91ad7d',nightGround:'#394d40',leaf:'#668b6d',top:'#7ca17b',mark:'#b4c49a'},
-      {sky:['#9aafbd','#c6c8bc','#e5d5b4'],ground:'#c0a66e',nightGround:'#59513c',leaf:'#b5844e',top:'#d2a35f',mark:'#d6bd83'},
-      {sky:['#9aaebc','#c2ced0','#e1e4df'],ground:'#d6ded4',nightGround:'#777f78',leaf:'#8c9280',top:'#d6dfd7',mark:'#eef1e9'}
+    var night=info.daypart==='night', season=['spring','summer','autumn','winter'].indexOf(info.season);
+    var seasons=[
+      {ground:'#a4bd91',nightGround:'#405549',leaf:'#d884a4',top:'#f3b4c6',mark:'#d7e2ae'},
+      {ground:'#83a66c',nightGround:'#394d40',leaf:'#34784a',top:'#58a35a',mark:'#b4c49a'},
+      {ground:'#c0a66e',nightGround:'#59513c',leaf:'#b74335',top:'#e5a23e',mark:'#d6bd83'},
+      {ground:'#d6ded4',nightGround:'#777f78',leaf:'#8c9280',top:'#f3f5ed',mark:'#eef1e9'}
     ], seasonal=seasons[season];
-    var sky=night?['#1d293f','#34445a','#665b70']:dusk?['#796e91','#c98f91','#ecc59a']:seasonal.sky;
+    var skies={dawn:['#bd8fae','#e8b9ae','#f6d69e'],day:['#71b9d0','#9ed5da','#d5e9d7'],dusk:['#70628e','#bd7890','#efb27c'],night:['#1d293f','#34445a','#665b70']}, sky=skies[info.daypart];
     for(var b=0;b<3;b++)rect(0,b*28,320,28,sky[b]);
-    if(night){for(var st=0;st<65;st++)rect(rand()*320,rand()*66,1+(rand()>.9?1:0),1,'#e8dcb8');rect(269,12,13,13,'#f0dfa9');}
-    else {for(var cl=0;cl<5;cl++){var cx=rand()*320,cy=8+rand()*36;rect(cx,cy,23,4,'#e5e4d6');rect(cx+5,cy-3,12,3,'#e5e4d6');}}
+    if(night){for(var st=0;st<65;st++)rect(rand()*320,rand()*66,1,1,'#e8dcb8');rect(269,12,13,13,'#f0dfa9');}
+    else for(var cl=0;cl<5;cl++){var cx=rand()*320,cy=8+rand()*36;rect(cx,cy,23,4,'#eee5d4');rect(cx+5,cy-3,12,3,'#eee5d4');}
     rect(0,84,320,96,night?seasonal.nightGround:seasonal.ground);
-    for(var m=0;m<320;m+=18){var mh=8+rand()*16;rect(m,84-mh,22,mh,night?'#42535a':'#8fa99b');}
-    var wall=night?'#59605e':region==='mideast'||region==='southAsia'?'#c9ae86':region==='africa'?'#b68c6a':'#b4b3a1';
-    function building(x,w,h){var y=126-h;rect(x,y,w,h,wall);rect(x+2,y+3,w-4,2,'#d4c5a5');
-      if(urban&&(era==='future'||h>53)){rect(x+3,y-4,w-6,4,'#667f80');if(era==='future')rect(x+w/2,y-12,2,8,'#b9ddd1');}
-      else if(region==='mideast'||region==='southAsia'){rect(x+2,y-4,w-4,4,'#a9876b');rect(x+w/2-6,y-8,12,4,'#a9876b');rect(x+w/2-3,y-11,6,3,'#a9876b');}
-      else {for(var rr=0;rr<5;rr++)rect(x-3+rr*2,y-2-rr*2,w+6-rr*4,2,region==='africa'?'#8c7658':'#806f66');if(region==='eastAsia')rect(x-5,y-2,w+10,2,'#63565a');}
-      for(var wy=y+8;wy<124;wy+=10)for(var wx=x+4;wx<x+w-3;wx+=9)rect(wx,wy,4,5,night?'#e0bd79':q>=4?'#b7d9d3':'#786f66');
-      if(region==='southEastAsia'&&!urban){rect(x+3,126,3,7,'#786451');rect(x+w-6,126,3,7,'#786451');}
+    function house(x,y,w,h,roof){rect(x,y,w,h,'#c8b69a');rect(x-4,y-4,w+8,4,roof||'#82665c');rect(x+5,y+8,8,9,night?'#e4c47c':'#6f9291');rect(x+w-13,y+8,8,9,night?'#e4c47c':'#6f9291');rect(x+w/2-4,y+h-16,8,16,'#755748');if(season===3||info.type==='snowtown')rect(x-3,y-5,w+6,3,'#f2f3eb');}
+    function tree(x,y){rect(x-2,y-27,4,27,'#765a46');if(season===3){rect(x-11,y-25,22,2,'#765a46');rect(x-7,y-32,2,8,'#765a46');rect(x+6,y-32,2,8,'#765a46');rect(x-8,y-33,16,2,'#f4f4ed');}else{rect(x-12,y-31,24,13,seasonal.leaf);rect(x-8,y-37,16,8,seasonal.top);}}
+    function water(y){rect(0,y,320,180-y,'#6598a4');for(var i=0;i<14;i++)rect(i*25,y+8+(i%3)*8,14,2,'#a6c9c7');if(season===1)for(var j=0;j<7;j++){rect(8+j*45,y+16+(j%2)*9,10,3,'#4d9161');rect(12+j*45,y+14+(j%2)*9,3,2,'#e8aeb9');}}
+    function lighthouse(x,y){rect(x,y,16,52,'#e9ddc6');rect(x-2,y+13,20,6,'#b76558');rect(x-2,y+32,20,6,'#b76558');rect(x-3,y-5,22,5,'#74554c');rect(x+4,y-10,8,5,'#f0d37e');}
+    function stall(x,y){rect(x,y,3,34,'#755744');rect(x+40,y,3,34,'#755744');for(var i=0;i<5;i++)rect(x-2+i*9,y,9,6,i%2?'#e6d6ad':'#bd7562');rect(x-2,y+22,47,4,'#8c654b');rect(x+5,y+15,10,7,'#ba905f');rect(x+23,y+15,11,7,'#82985d');}
+    switch(info.type){
+      case 'harbor': water(112); house(8,80,45,31); lighthouse(282,55);rect(75,125,58,6,'#76513c');rect(82,131,44,5,'#9a6a48');rect(103,98,3,27,'#76513c');rect(106,102,18,17,'#e8dcc1');break;
+      case 'island': water(105);rect(185,111,135,30,'#c8bb89');rect(210,103,110,12,'#a5ae7d');lighthouse(258,53);rect(35,141,30,7,'#5b7475');rect(95,121,20,8,'#5b7475');tree(205,110);break;
+      case 'farmland': house(235,84,64,37);for(var f=0;f<6;f++)rect(0,123+f*9,230,3,'#98724e');rect(220,120,9,60,'#77a6ac');tree(210,119);break;
+      case 'workshop': house(20,74,105,55);rect(99,52,12,23,'#765b50');rect(100,42,6,5,'#d1d2c5');rect(105,34,9,5,'#d1d2c5');rect(32,92,42,25,'#6c594e');rect(38,97,30,15,'#b5d1c4');stall(245,91);tree(220,124);break;
+      case 'school': house(62,73,142,54,'#9c6659');rect(122,61,20,12,'#9c6659');rect(130,64,5,5,'#ead7a6');rect(231,68,2,58,'#66594e');rect(233,70,22,12,'#c77767');rect(0,134,320,4,'#d4be90');break;
+      case 'market': stall(12,83);stall(82,94);stall(202,85);stall(267,96);rect(113,69,91,10,'#96765a');rect(123,72,70,3,'#e4d3a6');break;
+      case 'temple': for(var m=0;m<7;m++)rect(m*48,84-m%2*13,55,22+m%2*13,'#859b8a');rect(75,80,9,49,'#995b4d');rect(207,80,9,49,'#995b4d');rect(65,76,160,7,'#76534c');rect(76,69,138,7,'#76534c');for(var step=0;step<4;step++)rect(108-step*8,127+step*5,66+step*16,4,'#c1bca9');tree(35,126);tree(278,126);break;
+      case 'steppe': rect(48,97,88,31,'#d4c6a7');rect(55,89,74,8,'#d4c6a7');rect(67,83,50,6,'#d4c6a7');rect(85,107,15,21,'#815f51');for(var sheep=0;sheep<5;sheep++){rect(210+sheep*17,112+sheep%2*6,12,7,'#e4ddc8');rect(220+sheep*17,114+sheep%2*6,4,4,'#6c6258');}break;
+      case 'oasis': rect(0,104,130,23,'#d5b77b');rect(190,94,130,35,'#c9a76d');rect(72,126,173,30,'#70a9ad');for(var palm=0;palm<3;palm++){var px=43+palm*100;rect(px,78,4,53,'#8a6547');rect(px-15,78,34,5,'#56805a');rect(px-9,72,22,7,'#65935d');}break;
+      case 'snowtown': rect(0,84,320,96,'#dce5df');house(22,85,61,39,'#8e7a71');house(108,74,72,50,'#8e7a71');house(243,87,58,38,'#8e7a71');rect(155,60,9,14,'#786359');rect(157,50,8,5,'#e5e9e3');rect(163,42,10,5,'#e5e9e3');rect(0,142,320,23,'#a8c8d0');break;
+      case 'city': for(var city=0;city<8;city++){var bx=city*42,bh=40+(city%3)*16;rect(bx,125-bh,36,bh,'#82969a');for(var wy=132-bh;wy<120;wy+=10)for(var wx=bx+5;wx<bx+33;wx+=9)rect(wx,wy,4,5,night?'#e5c67e':'#c0d6cf');}rect(0,132,320,29,'#777e7c');for(var road=0;road<8;road++)rect(road*44,147,23,2,'#ded5b5');break;
+      case 'future': for(var tower=0;tower<5;tower++){var tx=20+tower*66,th=50+(tower%3)*18;rect(tx,125-th,30,th,'#718f9e');rect(tx+5,119-th,20,6,'#a4d3d1');rect(tx+14,108-th,2,11,'#d2e9dc');for(var tw=0;tw<4;tw++)rect(tx+5,132-th+tw*11,20,2,'#b6e4dc');}rect(0,107,320,3,'#8ee7db');rect(0,113,320,2,'#c0f2dd');break;
     }
-    for(var x=0;x<320;){var w=urban?20+Math.floor(rand()*13):27+Math.floor(rand()*14),h=urban?34+rand()*(era==='future'?55:35)+q*2:22+rand()*14+q;building(x,w,h);x+=w+4+rand()*8;}
-    if(era==='future'){rect(0,100,320,2,'#90d9d1');rect(0,103,320,1,'#d2eee0');}
-    rect(0,133,320,47,night?seasonal.nightGround:seasonal.ground);
-    function tree(x,y){rect(x-2,y-21,4,21,'#765a46');if(season===3){rect(x-9,y-25,18,2,'#765a46');rect(x-7,y-30,2,6,'#765a46');rect(x+5,y-30,2,6,'#765a46');return;}if(region==='mideast'||region==='southAsia'||region==='southEastAsia'){rect(x-12,y-24,24,4,seasonal.leaf);rect(x-7,y-29,14,5,seasonal.top);}else{rect(x-10,y-29,20,13,seasonal.leaf);rect(x-6,y-34,12,7,seasonal.top);}}
-    if(!urban){tree(20,137);tree(297,137);}else{rect(0,151,320,2,'#d1c9ab');}
-    // Small seeded marks give ground and walls a woven pixel texture.
-    for(var d=0;d<850;d++){var dx=Math.floor(rand()*320),dy=84+Math.floor(rand()*96);rect(dx,dy,1,1,dy<133?(night?'#727569':'#d0bea0'):seasonal.mark);}
+    if(['farmland','workshop','school','temple'].indexOf(info.type)<0 && info.type!=='island') {tree(12,130);tree(307,130);}
     var skins={eastAsia:['#e1b58d','#c99270','#efc9a0'],southAsia:['#b77d57','#8d5c42','#d09b70'],southEastAsia:['#c9936b','#a66f50','#ddae80'],mideast:['#c69770','#a97350','#e0b58b'],africa:['#87563d','#68412f','#aa7250'],europe:['#e2b89c','#c99579','#f0c9a9'],americas:['#c48d6a','#935e46','#e1b697'],oceania:['#b77b58','#87553d','#d5a382']};
     var palettes={past:['#9a6654','#71847c','#a68d63'],now:['#b16f58','#638b91','#a98779'],future:['#628c9b','#927ca2','#77a99b']};
     function person(px,py,a,index){var height=a<7?22:a<13?28:a<18?34:a>=70?37:40, skin=skins[region][index%3], hair=a>=70?'#eeeae0':a>=50?'#aaa8a0':'#413a38', col=palettes[era][(index+Object.keys(skins).indexOf(region))%3], head=height<28?7:9;
@@ -90,5 +112,5 @@
     } else person(stage==='birth'?122:stage==='love'?150:stage==='family'?125:stage==='elder'?210:215,165,age,0);
     var count=Math.max(0,Math.min(8,Math.floor(Number(opts.familyCount)||0)));for(var j=0;j<count;j++)person(35+j*19,166,Math.min(16,4+j*3),j+1);
   }
-  var api={stageFor:stageFor,draw:draw,STAGES:STAGES,VARIANTS:VARIANTS};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.L2Pixel=api;
+  var api={stageFor:stageFor,sceneInfo:sceneInfo,draw:draw,STAGES:STAGES,VARIANTS:VARIANTS};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.L2Pixel=api;
 })(typeof window!=='undefined'?window:null);
