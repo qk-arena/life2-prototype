@@ -5,19 +5,21 @@
   function years(r){return String(r.birthYear==null?'':r.birthYear)+' — '+(r.birthYear!=null&&r.deathAge!=null?Number(r.birthYear)+Number(r.deathAge):'');}
   function makeCard(r){
     var canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1350;
-    var c=canvas.getContext('2d'); c.fillStyle='#f6f1e7'; c.fillRect(0,0,1080,1350);
-    c.fillStyle='#554a3d'; c.font='24px sans-serif'; c.fillText('LIFE-2 · 人生年鉴',55,48);
+    var c=canvas.getContext('2d'); c.fillStyle='#F5F0E6'; c.fillRect(0,0,1080,1350);
+    c.strokeStyle='#C9A959';c.lineWidth=2;c.strokeRect(28,28,1024,1294);c.strokeStyle='#DDD2BC';c.lineWidth=1;c.strokeRect(36,36,1008,1278);
+    c.fillStyle='#5C5344'; c.font='24px sans-serif'; c.fillText('LIFE-2 · 人生年鉴',55,48);
     var scene=document.createElement('canvas'); scene.width=320; scene.height=180;
     var country=(root.L2_COUNTRIES||[]).find(function(x){return x.id===r.countryId;})||{};
     root.L2Pixel.draw(scene,{seed:r.seed,stage:'memorial',country:country,urban:r.urban,era:r.era,age:r.deathAge,q:r.q==null?3:r.q,familyCount:(Number(r.childrenCount)||0)+(r.married?1:0),occupation:(r.occupation||{}).id,childrenCount:r.childrenCount,incomePct:r.incomePct,candles:r.candles});
     c.imageSmoothingEnabled=false; c.drawImage(scene,0,70,1080,608);
-    c.fillStyle='#302a23'; c.font='bold 64px serif'; c.fillText(String(r.name||''),55,755,970);
+    c.fillStyle='#211A13'; c.font='bold 64px serif'; c.fillText(String(r.name||''),55,755,970);
     c.font='28px serif'; c.fillText(years(r)+' · '+(r.countryName||''),55,800,970);
-    c.font='24px sans-serif'; var badge=grain(r); var bw=Math.min(900,c.measureText(badge).width+36); c.fillStyle='#e3d7c1'; c.fillRect(55,820,bw,38); c.fillStyle='#554a3d'; c.fillText(badge,73,847,bw-36);
+    c.font='24px sans-serif'; var badge=grain(r); var bw=Math.min(900,c.measureText(badge).width+36); c.fillStyle='#EFE7D8'; c.fillRect(55,820,bw,38); c.fillStyle='#5C5344'; c.fillText(badge,73,847,bw-36);
     c.font='27px serif'; var line='', lines=[]; Array.from(String(r.epitaph||'')).forEach(function(ch){if(ch==='\n'||c.measureText(line+ch).width>970){lines.push(line);line=ch==='\n'?'':ch;}else line+=ch;}); if(line)lines.push(line); lines.slice(0,6).forEach(function(x,i){c.fillText(x,55,900+i*36);});
     var stats=[['享年',r.deathAge==null?'—':r.deathAge],['回响次数',(r.arcs||[]).length],['子女数',r.childrenCount==null?0:r.childrenCount]];
-    stats.forEach(function(x,i){var px=55+i*335;c.font='24px sans-serif';c.fillStyle='#776b5b';c.fillText(x[0],px,1145);c.font='bold 40px serif';c.fillStyle='#302a23';c.fillText(String(x[1]),px,1192);});
-    c.strokeStyle='#b7aa96';c.beginPath();c.moveTo(55,1230);c.lineTo(1025,1230);c.stroke();c.font='24px serif';c.fillStyle='#554a3d';c.fillText('你不能选择出生，但每一个选择都会在岁月里留下回响。',55,1275,970);c.font='bold 25px sans-serif';c.fillText('LIFE-2',55,1320);return canvas;
+    stats.forEach(function(x,i){var px=55+i*335;c.font='24px sans-serif';c.fillStyle='#776b5b';c.fillText(x[0],px,1145);c.font='bold 40px serif';c.fillStyle='#211A13';c.fillText(String(x[1]),px,1192);});
+    if(badge){c.fillStyle='#9E3423';c.beginPath();c.roundRect(925,1215,64,64,8);c.fill();c.fillStyle='#F5F0E6';c.font='bold 34px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(Array.from(badge)[0],957,1247);c.textAlign='start';c.textBaseline='alphabetic';}
+    c.strokeStyle='#A87F2D';c.beginPath();c.moveTo(55,1230);c.lineTo(1025,1230);c.stroke();c.font='24px serif';c.fillStyle='#5C5344';c.fillText('你不能选择出生，但每一个选择都会在岁月里留下回响。',55,1275,970);c.font='bold 25px sans-serif';c.fillText('LIFE-2',55,1320);return canvas;
   }
   function download(blob,name){var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
   function filename(r){return String(r.name||'life').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');}

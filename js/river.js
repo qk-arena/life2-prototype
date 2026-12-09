@@ -39,6 +39,12 @@
     for (a=0;a<maxAge;a+=5) parts.push('<stop offset="'+(a/maxAge*100).toFixed(2)+'%" stop-color="'+happinessColor(sample(a,'h',50))+'"/>');
     parts.push('<stop offset="100%" stop-color="'+happinessColor(sample(maxAge,'h',50))+'"/></linearGradient></defs>');
     for(a=0;a<=maxAge;a+=20) parts.push('<line x1="'+x(a)+'" x2="'+x(a)+'" y1="70" y2="380" stroke="rgba(255,255,255,.05)"/>');
+    var grainName = typeof state.grain === 'string' ? state.grain : (state.grain && state.grain.name) || '';
+    parts.push('<text x="60" y="42" letter-spacing="4" font-size="13" fill="#C9A959" font-family="serif">THE RIVER OF YEARS</text><line x1="60" x2="118" y1="54" y2="54" stroke="#C9A959" stroke-width="1"/>');
+    if (grainName) {
+      var sealChars = Array.from(String(grainName));
+      parts.push('<g><rect x="1100" y="18" width="40" height="40" fill="rgba(158,52,35,.18)" stroke="#C9502F" stroke-width="1.5"/><text x="1120" y="40" font-size="13.5" fill="#F0C4B2" text-anchor="middle" font-family="serif">'+esc(sealChars[0])+'</text><text x="1120" y="55" font-size="13.5" fill="#F0C4B2" text-anchor="middle" font-family="serif">'+esc(sealChars[1])+'</text></g>');
+    }
     parts.push('<path class="river-fill" d="'+curve(upper)+' '+curve(lower.slice().reverse(),'L')+' Z" fill="url(#river-gradient)"/>');
     parts.push('<path d="'+curve(upper)+'" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>');
     [-.35,.35].forEach(function(side){parts.push('<path class="flow" d="'+curve(ages.map(function(age){return point(age,side);}))+'" fill="none" stroke="rgba(255,255,255,.13)" stroke-dasharray="3 14"/>');});
@@ -51,7 +57,13 @@
     (state.echoArcs || []).forEach(function(item){arc(item,true);});
     (state.seeds || []).filter(function(item){return !item.fired && !item.triggered;}).forEach(function(item){arc(item,false);});
     MILESTONES.filter(function(age){return age<=maxAge && age<=(state.deathAge == null ? maxAge : state.deathAge);}).forEach(function(age){var p=point(age,1), y=p[1]+13; parts.push('<g class="ms-node" data-age="'+age+'"><circle cx="'+p[0]+'" cy="'+y+'" r="7" fill="#7FE3E0" opacity=".18"/><circle cx="'+p[0]+'" cy="'+y+'" r="3" fill="#7FE3E0"/><text x="'+p[0]+'" y="'+(y+18)+'" text-anchor="middle" fill="#B9C4CE" font-size="11">'+age+'</text></g>');});
-    var birth=Number(state.birthYear)||0; parts.push('<text x="60" y="420" fill="#B9C4CE" font-size="11">'+birth+'</text><text x="1140" y="420" text-anchor="end" fill="#B9C4CE" font-size="11">'+(birth+maxAge)+'</text></svg>');
+    var birth=Number(state.birthYear)||0; parts.push('<text x="60" y="420" fill="#C9CED4" font-family="ui-monospace" font-size="11">'+birth+'</text><text x="1140" y="420" text-anchor="end" fill="#C9CED4" font-family="ui-monospace" font-size="11">'+(birth+maxAge)+'</text>');
+    var caption = [];
+    if (state.name) caption.push(state.name);
+    if (state.birthYear != null && state.birthYear !== '') caption.push(state.deathAge != null && state.deathAge !== '' ? state.birthYear+' — '+(Number(state.birthYear)+Number(state.deathAge)) : state.birthYear);
+    if (state.country && state.country.name) caption.push(state.country.name);
+    if (grainName) caption.push(grainName);
+    parts.push('<text x="600" y="442" text-anchor="middle" font-size="11.5" letter-spacing="2" fill="#97A3AD">'+esc(caption.join(' · '))+'</text></svg>');
     return parts.join('');
   }
   var api={render:render,happinessColor:happinessColor}; if (typeof module !== 'undefined' && module.exports) module.exports=api; if(root) root.L2River=api;
