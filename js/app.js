@@ -2,6 +2,12 @@
 if(window.L2I18n)window.L2I18n.applyStatic();
 const t=(key,vars)=>window.L2I18n?window.L2I18n.t(key,vars):key;
 const E=window.L2Engine,M=window.L2Memorial,P=window.L2Pixel,R=window.L2River,$=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brand=window.L2_CONFIG.brand, brandSub=brand.sub[window.L2_LANG]||brand.sub.en;
+document.title=brand.main+' · '+brandSub;
+$('brand-main').textContent=brand.main;$('brand-sub').textContent=brandSub;$('poster-brand').textContent=brand.main+' · '+brandSub;
+const heroTitle=$('hero-title');if(heroTitle)heroTitle.textContent=window.L2_LANG==='en'?brand.main:brandSub;
+// Illustrative population model: 8.2 billion on 2025-01-01, net growth 2.4 people per second.
+(function(){const el=$('population-number'),base=8200000000,epoch=Date.UTC(2025,0,1),start=performance.now(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;function update(){const now=Date.now(), target=base+(now-epoch)/1000*2.4, progress=reduced?1:Math.min(1,(performance.now()-start)/1000),ease=1-Math.pow(1-progress,3);el.textContent=Math.floor(base+(target-base)*ease).toLocaleString('en-US');}update();setInterval(update,250);})();
 const ET=function(x){return (E.echoTypeName?E.echoTypeName(x):x);};
 let state=null,timer=null,paused=false,era='now',view='welcome',skip=false,saved=null,tab='family',fastSpeed=null;const lit=new Set();
 if(!M.all().length)M.seedPresets();
