@@ -1,3 +1,13 @@
+@font-face{font-family:'Life LATIN';src:url('fonts/latin-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-024F,U+0400-052F,U+1E00-1EFF}
+@font-face{font-family:'Life LATIN';src:url('fonts/latin-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-024F,U+0400-052F,U+1E00-1EFF}
+@font-face{font-family:'Life SC';src:url('fonts/cjk-sc-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life SC';src:url('fonts/cjk-sc-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life TC';src:url('fonts/cjk-tc-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life TC';src:url('fonts/cjk-tc-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life JP';src:url('fonts/cjk-jp-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+3000-30FF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life JP';src:url('fonts/cjk-jp-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+3000-30FF,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF00-FFEF}
+@font-face{font-family:'Life KR';src:url('fonts/cjk-kr-400.woff2') format('woff2');font-weight:400;font-display:swap;unicode-range:U+1100-11FF,U+3000-303F,U+AC00-D7AF,U+FF00-FFEF}
+@font-face{font-family:'Life KR';src:url('fonts/cjk-kr-700.woff2') format('woff2');font-weight:700;font-display:swap;unicode-range:U+1100-11FF,U+3000-303F,U+AC00-D7AF,U+FF00-FFEF}
 :root {
   --paper:#F5F0E6; --paper-2:#EFE7D8; --card:#FDFBF6; --card-2:#FAF6EC;
   --ink:#211A13; --ink-2:#5C5344; --ink-3:#8A7D68;
@@ -5,7 +15,7 @@
   --seal:#9E3423; --seal-deep:#7E281B; --pine:#2F4A3C; --gold:#A87F2D; --gold-soft:#C9A959;
   --shadow-card:0 1px 2px rgba(46,36,22,.05), 0 12px 32px -16px rgba(46,36,22,.18);
   --shadow-lift:0 2px 4px rgba(46,36,22,.06), 0 24px 48px -20px rgba(46,36,22,.25);
-  --serif:'Songti SC','Noto Serif SC','Source Han Serif SC','STSong',Georgia,serif;
+  --serif:'Life LATIN','Life SC','Songti SC','Noto Serif SC','Source Han Serif SC','STSong',Georgia,serif;
   --sans:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
 }
@@ -219,3 +229,45 @@ blockquote { margin:20px 0; padding:10px 20px; border-inline-start:1px solid var
 .birth-pct { text-align:right; font-variant-numeric:tabular-nums; }
 .seal { display:inline-grid; place-items:center; width:44px; height:44px; border:2px solid #9E3423; color:#9E3423; font:15px var(--serif); writing-mode:vertical-rl; letter-spacing:.1em; background:rgba(158,52,35,.06); border-radius:4px; float:inline-end; }
 .poster-bar { font-size:11px; }
+
+/* Editorial home and brand lockup */
+.brand { display:flex; align-items:center; gap:10px; min-width:0; white-space:normal; font-size:14px; line-height:1.25; }
+.brand img { width:52px; height:28px; flex:none; }
+.brand strong { display:block; letter-spacing:.18em; font-size:clamp(11px,1.1vw,15px); }
+.brand small,.brand #brand-sub { display:inline; font:11px/1.4 var(--serif); letter-spacing:.03em; color:var(--ink-2); }
+.brand small::before { content:' · '; }
+.welcome { padding:38px 0 70px; gap:clamp(28px,5vw,80px); }
+.welcome .eyebrow { padding-bottom:10px; }
+.population { margin:24px 0 0; animation:view-in 550ms ease both; }
+.population-label { display:block; font:600 10px var(--mono); letter-spacing:.16em; color:var(--ink-3); }
+#population-number { font:400 clamp(56px,7.1vw,110px)/1.15 var(--serif); font-variant-numeric:tabular-nums; white-space:nowrap; letter-spacing:-.045em; }
+.population-rule { width:100%; height:1px; background:var(--gold); margin:8px 0 0; }
+.welcome h1 { font-size:clamp(42px,5vw,72px); margin:24px 0 12px; }
+.lead { font-size:clamp(17px,1.5vw,22px); line-height:1.5; margin-bottom:12px; }
+.intro { font-size:14px; line-height:1.6; margin-bottom:14px; }
+.welcome h2 { margin-bottom:8px; }
+.eras { margin:8px 0 14px; }
+.era { padding:8px; }
+.hero-side { padding-top:215px; justify-content:flex-start; }
+.hero-map { top:10px; height:auto; opacity:.65; background:none; mask-image:none; }
+.hero-map::after { display:none; }
+.hero-map svg { display:block; width:100%; }
+#hero-art { margin-top:60px; }
+.poster { background:#211C15; }
+#poster-head h1 { margin:8px 0; }
+#river svg { display:block; }
+[dir=rtl] .population { text-align:left; }
+@media(max-width:720px) {
+ .brand { max-width:100%; } .brand strong { font-size:11px; } .brand img { width:42px; }
+ .welcome { display:flex; flex-direction:column; padding-top:25px; gap:24px; }
+ #population-number { font-size:clamp(43px,11vw,66px); }
+ .welcome h1 { font-size:45px; margin:16px 0 10px; }
+ .hero-side { padding-top:150px; } .hero-map { max-width:400px; }
+ .intro { font-size:13px; }
+}
+@media(prefers-reduced-motion:reduce){.population{animation:none}}
+
+#poster-head { display:none; }
+:lang(zh-Hant) { --serif:'Life LATIN','Life TC','Songti TC',serif; }
+:lang(ja) { --serif:'Life LATIN','Life JP',serif; }
+:lang(ko) { --serif:'Life LATIN','Life KR',serif; }
