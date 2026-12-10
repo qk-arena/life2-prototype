@@ -232,7 +232,7 @@ blockquote { margin:20px 0; padding:10px 20px; border-inline-start:1px solid var
 
 /* Editorial home and brand lockup */
 .brand { display:flex; align-items:center; gap:10px; min-width:0; white-space:normal; font-size:14px; line-height:1.25; }
-.brand img { width:52px; height:28px; flex:none; }
+.brand img { width:36px; height:36px; flex:none; }
 .brand strong { display:block; letter-spacing:.18em; font-size:clamp(11px,1.1vw,15px); }
 .brand small,.brand #brand-sub { display:inline; font:11px/1.4 var(--serif); letter-spacing:.03em; color:var(--ink-2); }
 .brand small::before { content:' · '; }
@@ -258,7 +258,7 @@ blockquote { margin:20px 0; padding:10px 20px; border-inline-start:1px solid var
 #river svg { display:block; }
 [dir=rtl] .population { text-align:left; }
 @media(max-width:720px) {
- .brand { max-width:100%; } .brand strong { font-size:11px; } .brand img { width:42px; }
+ .brand { max-width:100%; } .brand strong { font-size:11px; } .brand img { width:30px; height:30px; }
  .welcome { display:flex; flex-direction:column; padding-top:25px; gap:24px; }
  #population-number { font-size:clamp(43px,11vw,66px); }
  .welcome h1 { font-size:45px; margin:16px 0 10px; }
