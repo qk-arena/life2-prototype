@@ -60,37 +60,39 @@ function create(canvas){
  }
  function person(x,y,age,gender,pose,now,night,edge,scale=1){
   const c=culture(),female=gender==='female'||gender==='女',hash=Math.abs((Number(snap.seed)||0)*31+Math.round(x)*17+y*7+age*13+(female?1:0)),skin=shade(c.skin[hash%3],night?-30:0),hair=age>=65?'#c4bcb0':c.hair[hash%c.hair.length],shirt=shade(c.clothes[hash%3],night?-25:0),pants='#475c68',f=Math.floor(now/250)%2;
+  const bob=pose==='stand'?Math.round(Math.sin(now/430)*1):0;if(pose==='stand')y+=bob;
   const R=(xx,yy,w,h,col)=>rect(ctx,x+xx*scale,y+yy*scale,w*scale,h*scale,col);
-  if(pose==='lie'){R(-28,-18,48,13,shirt);R(-43,-21,18,18,skin);R(-43,-21,18,3,hair);R(-38,-13,2,2,'#302a28');R(-31,-8,4,1,'#763f3b');R(10,-15,22,10,pants);if(snap.activity==='sick')R(-42,-20,16,4,'#a4dce3');else R(-12,-17,42,14,'#9eb9bd');return;}
+  if(pose==='lie'){R(-28,-18,48,13,shirt);R(-43,-21,18,18,skin);R(-43,-21,18,3,hair);R(-38,-13,2,2,'#302a28');R(-31,-8,4,1,'#763f3b');R(10,-15,22,10,pants);const breath=Math.round(Math.sin(now/520)*1);if(snap.activity==='sick')R(-42,-20+breath,16,4,'#a4dce3');else R(-12,-17+breath,42,14,'#9eb9bd');return;}
   const h=age<3?20:age<13?32:age<18?44:age<65?58:54,head=age<3?8:age<13?11:age<18?15:19,bw=Math.round(head*.85),top=-h,bodyY=top+head,bodyH=Math.round((h-head)*.52),legY=bodyY+bodyH,legH=-legY-2,hw=Math.floor(head/2),tired=pose==='sit'||snap.activity==='sick';
   R(-hw,top,head,head,skin);R(-hw,top,head,3,hair);R(-hw,top+3,2,head-5,hair);if(female)R(hw-2,top+3,3,head+4,hair);
   R(-5,top+7,3,1,'#302a28');R(2,top+7,3,1,'#302a28');R(-5,top+9,2,2,'#302a28');R(3,top+9,2,2,'#302a28');R(-2,top+(tired?15:14),5,1,'#763f3b');if(tired){R(-5,top+6,2,1,'#302a28');R(4,top+6,2,1,'#302a28');}
   R(-bw/2,bodyY,bw,bodyH,shirt);R(-bw/2,bodyY+bodyH-3,bw,2,c.trim);
   const region=root.L2Culture.cultureFor(snap.country);if(age>=18&&female&&['mideast','northAfrica'].includes(region)&&hash%2===0){R(-hw-1,top-1,head+2,4,shirt);R(-hw-1,top+3,3,head+9,shirt);R(hw-2,top+3,3,head+9,shirt);}if(female&&region==='southAsia')for(let i=0;i<bodyH;i++)R(-bw/2+i%bw,bodyY+i,2,1,c.trim);if(region==='subAfrica')for(let i=4;i<bodyH;i+=5)R(-bw/2,bodyY+i,bw,1,c.trim);
-  if(pose==='sit'){R(-7,legY,19,6,pants);R(7,legY,6,legH,pants);R(7,-3,9,3,'#4e3e3a');}else{R(-7,legY,6,legH,pants);R(2,legY,6,legH,pants);R(-8,-3,7,3,'#4e3e3a');R(2,-3,7,3,'#4e3e3a');}if(age>=65){R(12,-28,2,28,'#765439');R(10,-29,5,2,'#765439');}
+  if(pose==='sit'){R(-7,legY,19,6,pants);R(7,legY,6,legH,pants);R(7,-3,9,3,'#4e3e3a');}else{const stride=pose==='stand'&&['commute','commute-school','play','home','social','date','childcare'].includes(snap.activity)?(f?2:-2):0;R(-7+stride,legY,6,legH,pants);R(2-stride,legY,6,legH,pants);R(-8+stride,-3,7,3,'#4e3e3a');R(2-stride,-3,7,3,'#4e3e3a');}if(age>=65){R(12,-28,2,28,'#765439');R(10,-29,5,2,'#765439');}
   R(-bw/2-4,bodyY+3,4,15,shirt);R(-bw/2-4,bodyY+16,4,4,skin);R(bw/2,bodyY+3,5,15,shirt);R(bw/2,bodyY+16,4,4,skin);
  }
- function action(a,x,y,now){const f=Math.floor(now/250)%2,wood='#795136',ink='#343d43',skin='#e3ac80',white='#f5e9ce';
+ function action(a,x,y,now){const f=Math.floor(now/250)%2,wood='#795136',ink='#343d43',skin='#e3ac80',white='#f5e9ce',sw=Math.round(Math.sin(now/530)*3);
   const R=(xx,yy,w,h,c)=>rect(ctx,x+xx,y+yy,w,h,c), line=(x1,y1,x2,y2,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x+x1,y+y1);ctx.lineTo(x+x2,y+y2);ctx.stroke();};
   if(a==='farmer'){line(5,-30,f?30:13,f?-4:-69,3,wood);line(f?30:13,f?-4:-69,f?43:27,f?-5:-69,5,ink);line(5,-30,18,f?-19:-45,5,skin);}
   else if(a==='fisher'){line(6,-31,24,-42,5,skin);ctx.strokeStyle=wood;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x+20,y-40);ctx.quadraticCurveTo(x+51,y-82,x+74,y-57);ctx.stroke();ctx.strokeStyle=white;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+74,y-57);ctx.quadraticCurveTo(x+86,y-25,x+78,y-13);ctx.stroke();R(71,-12,16,1,white);R(74,-10,10,1,white);}
   else if(a==='merchant'){line(-8,-30,-18,-60,5,skin);R(-26,-76,17,17,'#e78249');R(-21,-79,5,4,'#568c42');line(8,-31,22,-45,5,skin);R(-2,-43,5,4,'#793e39');}
   else if(a==='craftsman'){line(7,-31,23,f?-26:-57,5,skin);line(23,f?-26:-57,36,f?-20:-72,4,wood);R(31,f?-22:-76,17,7,ink);if(f){R(42,-26,3,3,'#ffd760');R(49,-30,3,3,'#ffd760');}}
-  else if(a==='teacher'){line(7,-32,26,-40,5,skin);line(25,-40,69,-62,2,wood);line(-8,-28,-15,-20,4,skin);}
-  else if(a==='scholar'||a==='study'){line(7,-28,35,-20,5,skin);line(34,-24,40,-15,2,ink);R(31,-21,35,8,white);R(48,-21,1,8,wood);}
+  else if(a==='teacher'){line(7,-32,26,-40,5,skin);line(25,-40,69,-62+sw,2,wood);line(-8,-28,-15,-20,4,skin);}
+  else if(a==='scholar'||a==='study'){line(7,-28,35,-20+sw,5,skin);line(34,-24+sw,40,-15+sw,2,ink);R(31,-21,35,8,white);R(48,-21,1,8,wood);}
   else if(a==='clerk'){line(6,-28,36,-23+f*3,5,skin);line(3,-23,31,-19-f*3,5,skin);R(31,-20,32,3,ink);}
-  else if(a==='engineer'){line(7,-30,34,-32,5,skin);line(28,-39,42,-25,4,'#d9d6c9');R(39,-28,9,5,'#d9d6c9');}
-  else if(a==='official'){line(6,-30,22,-40,5,skin);R(17,-56,23,23,white);R(20,-52,16,2,'#87999b');R(20,-47,13,2,'#87999b');R(55,-21,8,6,'#9d4841');}
+  else if(a==='engineer'){line(7,-30,34,-32,5,skin);line(28,-39,42,-25+sw,4,'#d9d6c9');R(39,-28+sw,9,5,'#d9d6c9');}
+  else if(a==='official'){line(6,-30,22,-40,5,skin);R(17,-56+sw,23,23,white);R(20,-52+sw,16,2,'#87999b');R(20,-47+sw,13,2,'#87999b');R(55,-21,8,6,'#9d4841');}
   else if(a==='artist'){line(7,-30,29,-43+f*8,5,skin);line(27,-43+f*8,51,-58+f*8,2,wood);}
-  else if(a==='homemaker'){R(-7,-31,15,24,'#ede1c8');line(7,-29,25,-24,5,skin);R(23,-28,28,20,'#515d63');R(25,-31,24,4,'#b7c3be');}
-  else if(a==='childcare'){line(-7,-32,-15,-47,5,skin);line(7,-32,17,-47,5,skin);person(x,y-42,2,'female','stand',now,false,false);}
-  else if(a==='date'){R(15,-52,3,3,'#cb454b');R(19,-52,3,3,'#cb454b');R(16,-49,5,3,'#cb454b');R(18,-46,1,1,'#cb454b');}
-  else if(a==='social'){R(13,-36,7,9,'#eee4c9');}
-  else if(a==='retire'){line(7,-30,35,-21,5,skin);R(37,-24,4,4,'#eee5d0');}
+  else if(a==='homemaker'){R(-7,-31,15,24,'#ede1c8');line(7,-29,25,-24+sw,5,skin);R(23,-28,28,20,'#515d63');R(25,-31,24,4,'#b7c3be');}
+  else if(a==='childcare'){line(-7,-32,-15,-47+sw,5,skin);line(7,-32,17,-47-sw,5,skin);person(x,y-42,2,'female','stand',now,false,false);}
+  else if(a==='date'){R(15,-52+sw,3,3,'#cb454b');R(19,-52+sw,3,3,'#cb454b');R(16,-49+sw,5,3,'#cb454b');R(18,-46+sw,1,1,'#cb454b');}
+  else if(a==='social'){R(13,-36+sw,7,9,'#eee4c9');}
+  else if(a==='retire'){line(7,-30,35,-21+sw,5,skin);R(37,-24+sw,4,4,'#eee5d0');}
  }
  function render(now){if(typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches)now=0;background();ctx.setTransform(canvas.width/320,0,0,canvas.height/180,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(bg,0,0);const a=snap.activity||'idle',p=Number(snap.yearProgress)||0,night=p>=.78||p<.04,edge=!night&&(p<.14||p>=.64),tick=Math.floor(now/350);if(snap.age!==0)for(let i=0;i<3;i++){let x=Math.floor((now/150+i*115)%380)-35,y=16+i*9,col=night?'#71859e':'#f7f3df';disk(ctx,x,y,5,col);disk(ctx,x+7,y-3,7,col);disk(ctx,x+15,y,5,col);rect(ctx,x-4,y,24,4,col);}if(snap.age!==0&&['engineer','homemaker','childcare','sleep','sick'].includes(a)){let tier=Math.max(0,Math.min(3,Math.floor(((snap.incomePct||0)+(snap.netWorth>100000?30:0))/30))),sx=a==='engineer'?285:25,sy=a==='engineer'?39:130-[34,40,48,54][tier]-13;for(let i=0;i<3;i++){let d=(tick*2+i*11)%31;disk(ctx,sx+Math.floor(d/5),sy-d,2+i%2,night?'rgba(190,200,210,.45)':'rgba(244,239,220,.7)');}}if(snap.age!==0&&a==='fisher')for(let i=0;i<9;i++)rect(ctx,193+i*14,120+(i%3)*7+(tick%2),6,1,'#c8e8df');if(snap.age!==0&&night){disk(ctx,25,100,4,'rgba(255,210,110,.12)');disk(ctx,304,117,8,'rgba(255,218,123,.15)');disk(ctx,304,117,4,'rgba(255,218,123,.2)');}
  if(snap.age===0){person(210,112,0,snap.gender,'lie',now,false,false);person(102,112,30,'female','lie',now,false,false);person(165,135,35,'male','stand',now,false,false,.85);person(265,135,65,'female','stand',now,false,false,.85);}else if(snap.sceneOverride==='wedding'){person(145,145,snap.age,snap.gender,'stand',now,false,false);person(175,145,snap.spouseAge||30,'female','stand',now,false,false,.85);[48,78,242,272].forEach((x,i)=>person(x,150,55,i%2?'female':'male','stand',now,false,false,.85));}else if(a!=='gone'){
-  const x=a==='commute'||a==='commute-school'?(p<.14?75+(p-.04)/.10*150:225-(p-.62)/.12*150):a==='date'?190:205, y=150, pose=['sleep','sick'].includes(a)?'lie':['unemployed','retire','social','scholar','clerk','official','study'].includes(a)?'sit':'stand';
+  let x=a==='commute'||a==='commute-school'?(p<.14?75+(p-.04)/.10*150:225-(p-.62)/.12*150):a==='date'?190:205, y=150, pose=['sleep','sick'].includes(a)?'lie':['unemployed','retire','social','scholar','clerk','official','study'].includes(a)?'sit':'stand';
+  if(['play','home','social','date','childcare','unemployed'].includes(a))x+=Math.round(Math.sin(now/2400)*14);
   if(a==='farmer'||a==='craftsman'){ctx.save();ctx.translate(x,y);ctx.rotate(a==='farmer'?(Math.floor(now/250)%2?.48:-.18):(Math.floor(now/250)%2?.15:-.12));person(0,0,snap.age||0,snap.gender,pose,now,night,edge);ctx.restore();}else person(x,y,snap.age||0,snap.gender,pose,now,night,edge);action(a,x,y,now);
   if(a==='retire')person(298,150,70,'male','sit',now,night,edge,.85);
   if(a==='date')person(245,150,snap.spouseAge||30,'female','stand',now,night,edge,.85);
