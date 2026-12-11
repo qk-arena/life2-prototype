@@ -15,10 +15,34 @@ var english={
 function isEnglish(){return typeof globalThis!=='undefined' && globalThis.L2_LANG && globalThis.L2_LANG!=='zh';}
 function fill(kind,seed,values){var a=(isEnglish()?english:templates)[kind],s=a[(Number(seed)>>>0)%a.length];return s.replace(/\{(\w+)\}/g,function(_,k){return values[k]||'';});}
 function event(r,name){var log=Array.isArray(r.log)?r.log:[];var x=name&&log.find(function(e){return String(e.text||'').includes(name);});x=x||(!name&&log.find(function(e){return e.text;}));return x?x.text:(isEnglish()?'The record has no further details.':'记录中没有更多细节。');}
-function memoir(r){return fill('memoir',r.seed,{name:r.name,place:r.countryName||(r.country||{}).name||r.countryId||(isEnglish()?'an unknown place':'未知之地'),event:event(r)});}
+function memoir(r){
+ var log=Array.isArray(r.log)?r.log:[], moments=log.concat(Array.isArray(r.keyMoments)?r.keyMoments:[]), groups=[[],[],[],[]];
+ moments.forEach(function(x){if(!x||!x.text)return;if((x.kind==='event'||x.kind==='choice')&&/结婚|婚礼|共同生活|孩子|出生了一个|marri|wedding|child/i.test(x.text))groups[0].push(x);if(x.kind==='echo')groups[1].push(x);});
+ (r.arcs||[]).forEach(function(x){if(x.firedText)groups[1].push({age:x.firedAge,text:x.firedText});});
+ (r.familyDeaths||[]).forEach(function(x){if(x.text)groups[2].push(x);});
+ groups[3]=moments.filter(function(x){return x&&x.kind==='choice'&&x.text;}).reverse();
+ var selected=[], seen={};
+ groups.forEach(function(group){if(selected.length>=3)return;var options=group.filter(function(x){return !seen[x.text];});var x=options.find(function(x){return x.age!=null&&!selected.some(function(y){return y.age!=null&&Math.floor(y.age/20)===Math.floor(x.age/20);});})||options[0];if(x){selected.push(x);seen[x.text]=true;}});
+ var opening=selected.length?selected[0].text:(log.length?((log.find(function(x){return x&&x.age===0&&x.text;})||log.find(function(x){return x&&x.text;})||{}).text||''):event(r));
+ var parts=[fill('memoir',r.seed,{name:r.name,place:r.countryName||(r.country||{}).name||r.countryId||(isEnglish()?'an unknown place':'未知之地'),event:opening})];
+ selected.slice(1).forEach(function(x){parts.push(x.text);});
+ if(r.occupation&&r.occupation.label)parts.push(isEnglish()?'They worked as '+r.occupation.label+'.':'一生中做过'+r.occupation.label+'。');
+ if(r.deathAge!=null)parts.push(isEnglish()?r.name+' died at age '+r.deathAge+(r.deathCause?' from '+r.deathCause:'')+'.':r.name+'在'+r.deathAge+'岁离开'+(r.deathCause?'，死因是'+r.deathCause:'')+'。');
+ return parts.join(' ');
+}
 function month(rows,date){return rows.filter(function(r){var d=new Date(Number(r.ts));return d.getFullYear()===date.getFullYear()&&d.getMonth()===date.getMonth();});}
 function monthly(rows,date){var a=month(rows,date);return a.length?fill('monthly',date.getMonth(),{names:a.map(function(r){return r.name;}).join('、'),count:String(a.length)})+' '+a.map(function(r){return event(r);}).join(' '):(isEnglish()?'There are no lives recorded this month.':'本月还没有人生记录。');}
-function biography(r,n){return fill('biography',(r.seed||0)+(n.name||'').length,{name:n.name,relation:n.rel||(isEnglish()?'family member':'家人'),event:event(r,n.name)});}
+function biography(r,n){
+ var relation=typeof n.rel==='string'&&n.rel?n.rel:(isEnglish()?'family member':'家人');
+ var opening=fill('biography',(r.seed||0)+(n.name||'').length,{name:n.name,relation:relation,event:''}).trim().replace(/(?:，记录留下了：|, the record says:)$/,isEnglish()?'.':'。');
+ var parts=[opening], ages=[], matches=[];
+ (Array.isArray(r.log)?r.log:[]).forEach(function(x){if(matches.length>=2||!n.name||!x||!x.text||!String(x.text).includes(n.name)||ages.indexOf(x.age)!==-1)return;ages.push(x.age);matches.push(x.text);});
+ matches.forEach(function(text){parts.push((isEnglish()?'The record says: ':'记录里写道：')+text);});
+ if(!matches.length)parts.push(isEnglish()?'You shared some memories together.':'你们之间留下了一些共同的记忆。');
+ if(n.dead)parts.push(isEnglish()?n.name+(n.deathAge!=null?' died at age '+n.deathAge:' has died')+'.':n.name+(n.deathAge!=null?'已在'+n.deathAge+'岁离世。':'已离世。'));
+ if(typeof n.rel==='number')parts.push(isEnglish()?(n.rel>=70?'You were close.':n.rel>=40?'Your relationship was ordinary.':'You were somewhat distant.'):(n.rel>=70?'彼此亲近。':n.rel>=40?'相处平常。':'关系有些疏远。'));
+ return parts.join(' ');
+}
 function answer(r,kind){var facts={home:r.countryName||(r.country||{}).name||r.countryId,work:(r.occupation||{}).label||(r.occupation||{}).id,memory:event(r)};return fill('dialogue',(r.seed||0)+['home','work','memory'].indexOf(kind),{name:r.name,fact:facts[kind]||(isEnglish()?'This is not in the record.':'记录中没有这一项。')});}
 function dinner(rows){return rows.map(function(r,i){return fill('dinner',(r.seed||0)+i,{name:r.name,fact:event(r)});}).join('\n');}
 return {templates:templates,englishTemplates:english,memoir:memoir,month:month,monthly:monthly,biography:biography,answer:answer,dinner:dinner};});
