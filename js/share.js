@@ -61,7 +61,7 @@
   function filename(r){return String(r.name||'life').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');}
   function downloadCard(r,id){Promise.resolve(root.Image?loadFrames(r):null).then(function(){makeCard(r,id).toBlob(function(blob){if(blob)download(blob,'life2-card-'+filename(r)+'.png');},'image/png');});}
   function copyLink(r){try{return Promise.resolve(root.navigator.clipboard.writeText(root.location.origin+root.location.pathname+'#/m/'+encodeURIComponent(r.remoteId||r.id))).then(function(){return true;},function(){return false;});}catch(e){return Promise.resolve(false);}}
-  function downloadBook(r,fullLog){
+  function bookHTML(r,fullLog){
     function list(items,format){return '<ul>'+items.map(function(x){return '<li>'+format(x)+'</li>';}).join('')+'</ul>';}
     function moments(x){return esc(x.age)+' 岁 · '+esc(x.text);}
     var overview=[[label('享年','Age'),r.deathAge],['职业',r.occupation&&r.occupation.label],['配偶',r.spouseName],['子女',r.childrenCount],['收入分位',r.incomePct==null?'':r.incomePct+'%'],['死因',softened(r.deathCause)]];
@@ -74,7 +74,17 @@
     html+='<section><h2>关键时刻</h2>'+list(r.keyMoments||[],moments)+'</section><section><h2>逐年日志</h2>'+(fullLog?list(fullLog.filter(function(x){return x.kind!=='thought'||x.share===true;}),moments):'<p>节选自纪念馆藏</p>'+list(r.keyMoments||[],moments))+'</section>';
     if(r.companionsSummary&&r.companionsSummary.length)html+='<section><h2>同秒者</h2>'+list(r.companionsSummary,function(x){return esc(x.name)+' · '+esc(x.country)+' · '+(x.alive?'仍在世':esc(x.deathAge)+' 岁 · '+esc(softened(x.deathCause)));})+'</section>';
     if(r.familyLine&&r.familyLine.length)html+='<section><h2>家系</h2>'+list(r.familyLine,function(x,i){return '第 '+(i+1)+' 代 · '+esc(x.name)+' · '+esc(x.country)+' · '+esc(x.deathAge)+' 岁 · '+esc(grain(x));})+'</section>';
-    html+='</html>';download(new Blob([html],{type:'text/html;charset=utf-8'}),'life2-book-'+filename(r)+'.html');
+    html+='</html>';return html;
   }
-  var api={shareableThoughts:shareableThoughts,ageComparison:ageComparison,curveMarks:curveMarks,familyGenerations:familyGenerations,layouts:layouts,openPanel:openPanel,makeCard:makeCard,downloadCard:downloadCard,copyLink:copyLink,downloadBook:downloadBook};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.L2Share=api;
+  function downloadBook(r,fullLog){download(new Blob([bookHTML(r,fullLog)],{type:'text/html;charset=utf-8'}),'life2-book-'+filename(r)+'.html');}
+  function openBook(r){
+    var old=document.getElementById('book-overlay');if(old)old.remove();
+    var overlay=document.createElement('div');overlay.id='book-overlay';overlay.className='share2-overlay';
+    var dialog=document.createElement('article');dialog.className='share2-dialog';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+    var close=document.createElement('button');close.className='share2-close';close.textContent=label('关闭','Close');close.onclick=function(){overlay.remove();};
+    var content=document.createElement('div');var doc=new DOMParser().parseFromString(bookHTML(r),'text/html');content.innerHTML=doc.body.innerHTML;
+    var button=document.createElement('button');button.textContent=label('下载 HTML 文件','Download HTML file');button.onclick=function(){downloadBook(r);};
+    dialog.appendChild(close);dialog.appendChild(content);dialog.appendChild(button);overlay.appendChild(dialog);document.body.appendChild(overlay);
+  }
+  var api={shareableThoughts:shareableThoughts,ageComparison:ageComparison,curveMarks:curveMarks,familyGenerations:familyGenerations,layouts:layouts,openPanel:openPanel,makeCard:makeCard,downloadCard:downloadCard,copyLink:copyLink,downloadBook:downloadBook,openBook:openBook};if(typeof module!=='undefined'&&module.exports)module.exports=api;if(root)root.L2Share=api;
 })(typeof window!=='undefined'?window:null);
