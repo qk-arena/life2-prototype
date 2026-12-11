@@ -1,4 +1,7 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES["en"]={
+ "income.low": "Low income",
+ "income.mid": "Middle income",
+ "income.high": "High income",
  "hum.label": "Moral dilemma",
  "hum.familiar": "Déjà vu",
  "sampling.settings": "Settings",
@@ -299,7 +302,7 @@
  "filter.country": "Country",
  "filter.grain": "Life texture",
  "random": "Encounter a random life",
- "countries.title": "Where in the world are you born?",
+ "countries.title": "Countries & regions",
  "countries.lead": "Every birth is a chance encounter with a place.",
  "countries.note": "Birth probabilities are weighted by approximate annual births from public statistics.",
  "back": "← Back",

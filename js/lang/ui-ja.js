@@ -1,4 +1,7 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES["ja"]={
+ "income.low": "Low income",
+ "income.mid": "Middle income",
+ "income.high": "High income",
  "hum.label": "Moral dilemma",
  "hum.familiar": "Déjà vu",
  "sampling.settings": "設定",

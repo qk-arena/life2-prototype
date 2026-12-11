@@ -1,4 +1,7 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES["fa"]={
+ "income.low": "Low income",
+ "income.mid": "Middle income",
+ "income.high": "High income",
  "hum.label": "Moral dilemma",
  "hum.familiar": "Déjà vu",
  "mygrain.title": "My grain",

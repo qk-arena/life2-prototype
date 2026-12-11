@@ -1,4 +1,7 @@
 (function(root){root.L2_LOCALES=root.L2_LOCALES||{};root.L2_LOCALES["zh"]={
+ "income.low": "低收入",
+ "income.mid": "中等收入",
+ "income.high": "高收入",
  "hum.label": "道德两难",
  "hum.familiar": "似曾相识",
  "sampling.settings": "设置",
@@ -299,7 +302,7 @@
  "filter.country": "国家",
  "filter.grain": "纹理",
  "random": "随机遇见一段人生",
- "countries.title": "出生在世界的哪里",
+ "countries.title": "国家与地区",
  "countries.lead": "每一次出生，都是一次关于地点的偶然。",
  "countries.note": "出生概率按各国年出生量级加权；数据为公开统计近似口径。",
  "back": "← 返回",
