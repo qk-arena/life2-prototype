@@ -20,7 +20,8 @@
   --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
 }
 * { box-sizing:border-box; }
-html, body { margin:0; overflow-x:hidden; }
+html, body { margin:0; overflow-x:hidden; overflow-x:clip; }
+html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 body { display:flex; flex-direction:column; height:100dvh; color:var(--ink); font:16px/1.75 var(--sans); font-variant-numeric:tabular-nums; background:linear-gradient(180deg,rgba(255,255,255,.48),transparent 420px), radial-gradient(ellipse at center,transparent 50%,rgba(46,36,22,.06) 100%),var(--paper); }
 body::before { content:""; position:fixed; inset:0; pointer-events:none; z-index:10; opacity:.35; mix-blend-mode:soft-light; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); }
 [hidden] { display:none !important; }
@@ -364,3 +365,11 @@ img,canvas,svg,video{max-width:100%}pre,code{white-space:pre-wrap;word-break:bre
 html[data-theme="dark"] .l2-form-error{color:#ffaaa0}.shop-dark button:disabled{background:#eee7d8;color:#332e29;opacity:1}.share2-dialog .caption,.share2-dialog .muted{color:#cfc4ae}.share2-dialog button:not(.active){background:#f5efe4;color:#171310}.share2-tabs button{white-space:normal}.page form{min-width:0}.page form label{min-width:0;overflow-wrap:anywhere}
 
 #show p:has(> #show-replay){display:flex;align-items:center;flex-wrap:wrap;gap:12px}#platform-page > article{box-sizing:border-box;max-width:100%;padding-left:1em;overflow-wrap:anywhere}
+
+/* FIX9 */
+.book-epigraph{margin:26px 0;padding:14px 20px;border-inline-start:2px solid var(--gold);background:var(--card-2)}
+.book-epigraph figcaption{font:600 11px/1.5 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.book-epigraph blockquote{margin:0;padding:0;border:none;font:italic 19px/1.7 var(--serif);color:var(--ink)}
+button[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
+.shop-dark button[aria-disabled="true"]{background:#eee7d8;color:#332e29;opacity:.75}
+.film-preview img.film-live{display:block;max-width:100%;height:auto}
