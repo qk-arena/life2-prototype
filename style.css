@@ -354,3 +354,8 @@ html[data-theme="dark"] :is(.share2-dialog,.lobby-card,.gift-panel,.gift-landing
 #live-ms-banner{position:absolute;left:5%;right:5%;bottom:5%;padding:10px 14px;background:#282722eF;color:#fff8e9;display:flex;gap:10px;align-items:baseline}#live-ms-banner[hidden]{display:none}
 #live-choices{position:sticky;bottom:0;z-index:40;box-shadow:0 -6px 18px rgba(30,20,10,.25);max-height:62vh;overflow-y:auto}
 @media(max-width:700px){#live-choices{gap:6px;padding:8px}#live-choices button{flex:1 1 42%;padding:10px;min-height:44px}}
+
+.choice-foot{display:flex;justify-content:flex-end;margin-top:10px}
+.choice-card button.peek-link{display:inline-block;width:auto;margin:0;padding:4px 2px;background:none;border:none;box-shadow:none;font-family:inherit;font-size:12px;color:var(--ink-3);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.choice-card button.peek-link::before{content:none;counter-increment:none}
+#live-choices button.live-peek-link{flex:0 0 100%;order:99;background:none;border:none;box-shadow:none;padding:4px 6px;min-height:0;font-size:12px;color:#7a6c55;text-align:end;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
