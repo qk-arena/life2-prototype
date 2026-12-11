@@ -350,3 +350,7 @@ html[data-theme="dark"] :is(.share2-dialog,.lobby-card,.gift-panel,.gift-landing
 #live-finale.replaying p { color:#fff; }
 /* Fixed pale surfaces retain dark ink in both themes. */
 #live-top, #live-family, #live-choices, .room-window { color:#211a13; }
+
+#live-ms-banner{position:absolute;left:5%;right:5%;bottom:5%;padding:10px 14px;background:#282722eF;color:#fff8e9;display:flex;gap:10px;align-items:baseline}#live-ms-banner[hidden]{display:none}
+#live-choices{position:sticky;bottom:0;z-index:40;box-shadow:0 -6px 18px rgba(30,20,10,.25);max-height:62vh;overflow-y:auto}
+@media(max-width:700px){#live-choices{gap:6px;padding:8px}#live-choices button{flex:1 1 42%;padding:10px;min-height:44px}}
